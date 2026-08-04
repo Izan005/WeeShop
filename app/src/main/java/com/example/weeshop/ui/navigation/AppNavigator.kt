@@ -141,7 +141,7 @@ fun AppNavigator(
             }
         ) {
             CreateFamilyScreen(
-                onCreateSuccess = { },
+                onNavigateToNaming = { },
                 onBackNavigation = { navController.popBackStack() }
             )
         }

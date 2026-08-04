@@ -16,26 +16,36 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.weeshop.R
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 
 object NewAccountScreen : NavDestinationRoute {
@@ -49,6 +59,9 @@ fun NewAccountScreen(
     onCreateAccountSuccess: () -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
+
+    var passVisible by remember { mutableStateOf(false) }
+    
     val primaryColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.onBackground
     val backgroundColor = MaterialTheme.colorScheme.background
@@ -85,7 +98,7 @@ fun NewAccountScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Lista de Compra\nCrear Cuenta",
+                text = "${stringResource(R.string.app_name)}\nCrear Cuenta",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.ExtraBold,
                     color = secondaryColor,
@@ -131,7 +144,14 @@ fun NewAccountScreen(
                 label = { Text("Contraseña") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = primaryColor) },
-                visualTransformation = PasswordVisualTransformation(),
+                trailingIcon = {
+                    val img = if (passVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+
+                    IconButton(onClick = { passVisible = !passVisible }) {
+                        Icon(imageVector = img, contentDescription = "Visibilidad de contraseña")
+                    }
+                },
+                visualTransformation = if (!passVisible) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),

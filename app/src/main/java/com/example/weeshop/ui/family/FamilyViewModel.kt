@@ -31,6 +31,7 @@ class FamilyViewModel(
     var userList by mutableStateOf<List<User>>(emptyList())
     var usersSelected = mutableStateListOf<User>()
 
+    var userFilter by mutableStateOf("")
 
 
 
@@ -74,7 +75,17 @@ class FamilyViewModel(
     fun getAllUsers() {
         viewModelScope.launch {
             isRefreshing = true
-            userList = userService.getAllUsers().filter { it.id != user?.id }
+
+            val allUsers = userService.getAllUsers().filter { it.id != user?.id }
+            userList = if (userFilter.isEmpty()){
+                allUsers
+            } else {
+                allUsers.filter {
+                    it.name.contains(userFilter, ignoreCase = true) ||
+                            it.email!!.contains(userFilter, ignoreCase = true)
+                }
+            }
+
             isRefreshing = false
         }
 
