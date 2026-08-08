@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 data class UserListMembers(
     var id: Long = 0,
     var family: Long,
-    var user: String,
+    var user: String?,
 )

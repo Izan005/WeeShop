@@ -1,4 +1,4 @@
-package com.example.weeshop.ui.alerts
+package com.example.weeshop.ui.components.alerts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

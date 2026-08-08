@@ -29,9 +29,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -40,10 +42,13 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.data.models.ItemModel
 import com.example.weeshop.ui.navigation.NavDestinationRoute
+import kotlinx.coroutines.delay
 
 
 object ProductScreen : NavDestinationRoute {
@@ -75,55 +81,100 @@ fun ProductScreen(
     onEditProduct: (Long) -> Unit,
 ) {
 
-    PullToRefreshBox(
-        isRefreshing = viewModel.isRefreshing,
-        onRefresh = {
+    LaunchedEffect(viewModel.itemsFiltered) {
+        if (viewModel.itemsFiltered.isBlank()) {
             viewModel.getAllItems()
-        },
-        modifier = Modifier.fillMaxSize()
-    ) {
-        if (viewModel.itemList.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-
-                if (viewModel.isAdmin) {
-                    EmptyProductsAdmin(onCreateProduct)
-                } else {
-                    EmptyProducts()
-                }
-
-            }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            ) {
-                items(viewModel.itemList, key = { it.id } ) { item ->
-                    Product(item, viewModel, onEditProduct)
+            delay(500)
+            viewModel.getAllItems()
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+
+        OutlinedTextField(
+            value = viewModel.itemsFiltered,
+            onValueChange = { viewModel.itemsFiltered = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            placeholder = {
+                Text(
+                    "Buscar productos...",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            },
+            leadingIcon = {
+
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f))
+
+
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(24.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                cursorColor = MaterialTheme.colorScheme.primary
+            )
+        )
+
+        PullToRefreshBox(
+            isRefreshing = viewModel.isRefreshing,
+            onRefresh = {
+                viewModel.getAllItems()
+            },
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (viewModel.itemList.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    if (viewModel.isAdmin) {
+                        EmptyProductsAdmin(onCreateProduct)
+                    } else {
+                        EmptyProducts()
+                    }
+
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                ) {
+                    items(viewModel.itemList, key = { it.id } ) { item ->
+                        Product(item, viewModel, onEditProduct)
+                    }
                 }
             }
-        }
 
-        if (viewModel.isAdmin && !viewModel.itemList.isEmpty()){
-            FloatingActionButton(
-                onClick = onCreateProduct,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Añadir producto",
-                    modifier = Modifier.size(24.dp)
-                )
+            if (viewModel.isAdmin && !viewModel.itemList.isEmpty()){
+                FloatingActionButton(
+                    onClick = onCreateProduct,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Añadir producto",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     }
+
 }
 
 @Composable

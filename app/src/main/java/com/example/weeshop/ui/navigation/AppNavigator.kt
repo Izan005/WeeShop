@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -18,6 +19,8 @@ import com.example.weeshop.data.AuthState
 import com.example.weeshop.ui.create_account.NewAccountScreen
 import com.example.weeshop.ui.family.CreateFamilyScreen
 import com.example.weeshop.ui.family.FamilyScreen
+import com.example.weeshop.ui.family.FamilyViewModel
+import com.example.weeshop.ui.family.NamingFamilyScreen
 import com.example.weeshop.ui.home.HomeScreen
 import com.example.weeshop.ui.login.LoginScreen
 import com.example.weeshop.ui.products.CreateProductScreen
@@ -139,9 +142,43 @@ fun AppNavigator(
                     initialOffsetX = { -1000 },
                     animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
             }
-        ) {
+        ) { backStackEntry ->
+
+            // Guardamos estado del ViewModel para usarlo en NamingFamilyScreen
+            val viewModel: FamilyViewModel = viewModel(backStackEntry)
             CreateFamilyScreen(
-                onNavigateToNaming = { },
+                viewModel = viewModel,
+                onNavigateToNaming = { navController.navigate(NamingFamilyScreen.route) },
+                onBackNavigation = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = NamingFamilyScreen.route,
+            exitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+            },
+
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+            }
+        ) { backStackEntry ->
+
+            // Recibimos el estado del ViewModel desde CreateFamilyScreen para conservar los valores de
+            // sus variables sin resetearlo
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(CreateFamilyScreen.route)
+            }
+
+            val viewModel: FamilyViewModel = viewModel(parentEntry)
+
+            NamingFamilyScreen(
+                viewModel = viewModel,
+                onCreateFamily = { navController.navigate(FamilyScreen.route) },
                 onBackNavigation = { navController.popBackStack() }
             )
         }

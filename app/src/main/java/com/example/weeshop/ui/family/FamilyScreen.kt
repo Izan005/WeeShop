@@ -16,8 +16,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.weeshop.data.models.ListMembers
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 
 
@@ -65,9 +69,27 @@ fun FamilyScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             ) {
-                items(viewModel.myFamilies, key = { it.id }) {
-                    Family({ onSelectFamily(it.id) })
+                items(viewModel.myFamilies, key = { it.id }) { family ->
+                    Family(family = family, onSelectFamily = { onSelectFamily(family.id) })
                 }
+            }
+        }
+
+        if (viewModel.myFamilies.isNotEmpty()) {
+            FloatingActionButton(
+                onClick = { onCreateFamily() },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Crear familia",
+                    modifier = Modifier.size(24.dp)
+                )
             }
         }
 
@@ -125,7 +147,8 @@ fun EmptyFamilies(
 
 @Composable
 fun Family(
+    family: ListMembers,
     onSelectFamily: () -> Unit,
 ) {
-
+    Text(family.name)
 }

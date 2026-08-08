@@ -30,6 +30,18 @@ class ListMembersService {
         }
     }
 
+    suspend fun getByName(name: String): ListMembers? {
+        return try {
+            supabase.from("list_members").select {
+                filter {
+                    eq("name", name)
+                }
+            }.decodeSingleOrNull<ListMembers>()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     suspend fun update(family: ListMembers) {
         supabase.from("list_members").update(family) {
             filter {

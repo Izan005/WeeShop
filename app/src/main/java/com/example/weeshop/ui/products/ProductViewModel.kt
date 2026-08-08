@@ -22,6 +22,7 @@ class ProductViewModel(
 
     var itemList by mutableStateOf<List<ItemModel>>(emptyList())
 
+    var itemsFiltered by mutableStateOf("")
     var isAdmin by mutableStateOf(false)
 
     // Estado para la creación de productos
@@ -53,10 +54,17 @@ class ProductViewModel(
     fun getAllItems() {
         viewModelScope.launch {
             isRefreshing = true
-            itemList = itemService.getAllItems()
+
+            val allItems = itemService.getAllItems()
+            itemList = if (itemsFiltered.isEmpty()) {
+                allItems
+            } else {
+                allItems.filter { it.name.contains(itemsFiltered, ignoreCase = true) }
+            }
             isRefreshing = false
         }
     }
+
 
     fun isAdminCheck(){
         viewModelScope.launch {

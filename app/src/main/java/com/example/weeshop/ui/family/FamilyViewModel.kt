@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.ListMembers
 import com.example.weeshop.data.models.User
+import com.example.weeshop.data.models.UserListMembers
 import com.example.weeshop.data.services.listmembers.ListMembersService
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.data.services.userlistmembers.UserListMembersService
@@ -24,7 +25,7 @@ class FamilyViewModel(
 
     var user: User? by mutableStateOf(null)
     
-    var myFamilies = mutableListOf<ListMembers>()
+    var myFamilies = mutableStateListOf<ListMembers>()
 
     var isRefreshing by mutableStateOf(false)
 
@@ -32,6 +33,8 @@ class FamilyViewModel(
     var usersSelected = mutableStateListOf<User>()
 
     var userFilter by mutableStateOf("")
+
+    var familyName by mutableStateOf("")
 
 
 
@@ -45,22 +48,24 @@ class FamilyViewModel(
 
     fun getMyFamilies() {
         viewModelScope.launch {
+            isRefreshing = true
             try {
                 val listMembers = userListMembersService.getMembersByUser(user?.id.toString())
 
-                val familyIds = listMembers.map { it.family }
+                val familyIds = listMembers.map { it.family }.distinct()
+
+                myFamilies.clear()
 
                 familyIds.forEach { id ->
                     familyService.getById(id)?.let { myFamilies.add(it) }
                 }
 
-                println(myFamilies)
-
-
-
             } catch (e: Exception) {
-
+                e.printStackTrace()
+                myFamilies.clear()
             }
+
+            isRefreshing = false
         }
     }
 
@@ -91,5 +96,33 @@ class FamilyViewModel(
 
     }
 
+    fun createFamily(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+
+            try {
+                familyService.create(ListMembers(
+                    name = familyName
+                ))
+
+                usersSelected.forEach { userSelected ->
+                    userListMembersService.createMember(UserListMembers(
+                        family = familyService.getByName(familyName)!!.id,
+                        user = userSelected.id
+                    ))
+                }
+
+                userListMembersService.createMember(UserListMembers(
+                    family = familyService.getByName(familyName)!!.id,
+                    user = user!!.id
+                ))
+
+                onSuccess()
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+        }
+    }
 
 }

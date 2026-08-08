@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AssistChip
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.data.models.User
+import com.example.weeshop.ui.components.avatars.SimpleAvatar
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 import kotlinx.coroutines.delay
 
@@ -64,7 +66,7 @@ object CreateFamilyScreen : NavDestinationRoute {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateFamilyScreen(
-    viewModel: FamilyViewModel = viewModel(),
+    viewModel: FamilyViewModel,
     onNavigateToNaming: () -> Unit,
     onBackNavigation: () -> Unit,
 ){
@@ -175,7 +177,7 @@ fun CreateFamilyScreen(
 
         if (viewModel.usersSelected.isNotEmpty()) {
             FloatingActionButton(
-                onClick = onNavigateToNaming,
+                onClick = { onNavigateToNaming() },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier
@@ -184,7 +186,7 @@ fun CreateFamilyScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = Icons.Default.ArrowForward,
                     contentDescription = "Añadir producto",
                     modifier = Modifier.size(24.dp)
                 )
@@ -232,6 +234,7 @@ fun UserComposable(
         horizontalArrangement = Arrangement.SpaceBetween
 
     ) {
+
         Column(
 
         ) {
