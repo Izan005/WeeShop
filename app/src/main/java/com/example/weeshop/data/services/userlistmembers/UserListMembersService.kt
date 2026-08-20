@@ -10,6 +10,10 @@ class UserListMembersService {
         supabase.from("user_list_members").insert(member)
     }
 
+    suspend fun createMembers(members: List<UserListMembers>) {
+        supabase.from("user_list_members").insert(members)
+    }
+
     suspend fun getAllMembers(): List<UserListMembers> {
         return try {
             supabase.from("user_list_members").select().decodeList<UserListMembers>()
@@ -50,10 +54,11 @@ class UserListMembersService {
         }
     }
 
-    suspend fun deleteMember(id: Long) {
+    suspend fun deleteMember(userId: String?, familyId: Long) {
         supabase.from("user_list_members").delete {
             filter {
-                eq("id", id)
+                eq("user", userId!!)
+                eq("family", familyId)
             }
         }
     }

@@ -6,8 +6,10 @@ import io.github.jan.supabase.postgrest.from
 
 class ListMembersService {
 
-    suspend fun create(family: ListMembers) {
-        supabase.from("list_members").insert(family)
+    suspend fun create(family: ListMembers): ListMembers {
+        return supabase.from("list_members").insert(family) {
+            select()
+        }.decodeSingle<ListMembers>()
     }
 
     suspend fun getAll(): List<ListMembers> {
@@ -27,6 +29,19 @@ class ListMembersService {
             }.decodeSingleOrNull<ListMembers>()
         } catch (e: Exception) {
             null
+        }
+    }
+
+    suspend fun getByIds(ids: List<Long>): List<ListMembers>? {
+        return try {
+            supabase.from("list_members").select {
+                filter {
+                    isIn("id", ids)
+                }
+            }.decodeList<ListMembers>()
+            } catch (e: Exception) {
+                mutableListOf()
+            }
         }
     }
 
@@ -57,4 +72,4 @@ class ListMembersService {
             }
         }
     }
-}
+

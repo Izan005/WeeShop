@@ -18,6 +18,7 @@ import androidx.navigation.navArgument
 import com.example.weeshop.data.AuthState
 import com.example.weeshop.ui.create_account.NewAccountScreen
 import com.example.weeshop.ui.family.CreateFamilyScreen
+import com.example.weeshop.ui.family.EditFamilyScreen
 import com.example.weeshop.ui.family.FamilyScreen
 import com.example.weeshop.ui.family.FamilyViewModel
 import com.example.weeshop.ui.family.NamingFamilyScreen
@@ -125,7 +126,7 @@ fun AppNavigator(
         ) {
             FamilyScreen(
                 onCreateFamily = { navController.navigate(CreateFamilyScreen.route) },
-                onSelectFamily = { },
+                onSelectFamily = { id -> navController.navigate("${EditFamilyScreen.route}/$id") },
             )
         }
 
@@ -183,6 +184,34 @@ fun AppNavigator(
             )
         }
 
+        composable(
+            route = EditFamilyScreen.routeWithArgs,
+            arguments = listOf(
+                navArgument(EditFamilyScreen.familyIdArg) {
+                    type = NavType.LongType
+                }
+            ),
+            exitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+            },
+
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+            }
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong(EditFamilyScreen.familyIdArg) ?: 0L
+            EditFamilyScreen(
+                familyId = id,
+                onBackNavigation = { navController.popBackStack() },
+                onEditFamily = { navController.navigate(FamilyScreen.route) },
+                onLeaveFamily = { navController.navigate(FamilyScreen.route) }
+            )
+        }
+
 
         /**
          * Product package (items in DB)
@@ -203,8 +232,8 @@ fun AppNavigator(
         ) {
             ProductScreen(
                 onCreateProduct = { navController.navigate(CreateProductScreen.route) },
-                onEditProduct = { id ->
-                    navController.navigate("${EditProductScreen.route}/$id")
+                onEditProduct = {
+                    navController.navigate("${EditProductScreen.route}/$it")
                 }
             )
         }

@@ -35,8 +35,8 @@ class FamilyViewModel(
     var userFilter by mutableStateOf("")
 
     var familyName by mutableStateOf("")
-
-
+    
+    var familiesFilter by mutableStateOf("")
 
     init {
         viewModelScope.launch {
@@ -47,18 +47,30 @@ class FamilyViewModel(
     }
 
     fun getMyFamilies() {
+
+        val currentUserId = user?.id ?: return
+
         viewModelScope.launch {
             isRefreshing = true
             try {
-                val listMembers = userListMembersService.getMembersByUser(user?.id.toString())
+
+                val listMembers = userListMembersService.getMembersByUser(currentUserId)
 
                 val familyIds = listMembers.map { it.family }.distinct()
 
-                myFamilies.clear()
+                val families = mutableStateListOf<ListMembers>()
 
-                familyIds.forEach { id ->
-                    familyService.getById(id)?.let { myFamilies.add(it) }
+                families.addAll(familyService.getByIds(familyIds) as MutableList)
+
+                myFamilies.clear()
+                if (familiesFilter.isBlank()) {
+                    myFamilies.addAll(families)
+                } else {
+                    myFamilies.addAll(
+                        families.filter { it.name.contains(familiesFilter, ignoreCase = true) }
+                    )
                 }
+                
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -97,31 +109,34 @@ class FamilyViewModel(
     }
 
     fun createFamily(onSuccess: () -> Unit) {
-        viewModelScope.launch {
+        if (familyName.isBlank()) return
 
+        viewModelScope.launch {
             try {
-                familyService.create(ListMembers(
+                val newFamily = familyService.create(ListMembers(
                     name = familyName
                 ))
 
-                usersSelected.forEach { userSelected ->
-                    userListMembersService.createMember(UserListMembers(
-                        family = familyService.getByName(familyName)!!.id,
-                        user = userSelected.id
-                    ))
+                val memberIds = usersSelected.map { it.id }.toMutableList()
+                user?.id?.let { memberIds.add(it) }
+
+                val members = memberIds.distinct().map {
+                    UserListMembers(
+                        family = newFamily.id,
+                        user = it
+                    )
                 }
 
-                userListMembersService.createMember(UserListMembers(
-                    family = familyService.getByName(familyName)!!.id,
-                    user = user!!.id
-                ))
+                userListMembersService.createMembers(members)
 
+                familyName = ""
+                usersSelected.clear()
+                getMyFamilies()
                 onSuccess()
 
             } catch (e: Exception) {
                 e.printStackTrace()
             }
-
         }
     }
 

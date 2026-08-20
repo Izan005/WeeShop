@@ -7,6 +7,8 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.from
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.collections.emptyList
+import kotlin.collections.mutableListOf
 
 class UserService {
 
@@ -50,6 +52,16 @@ class UserService {
             supabase.from("user").select().decodeList<User>()
         } catch (e: Exception) {
             emptyList()
+        }
+    }
+
+    suspend fun getUsersById(ids: List<String>): List<User> {
+        return try {
+            supabase.from("user").select {
+               filter { isIn("id", ids) }
+            }.decodeList<User>()
+        } catch (e: Exception) {
+            mutableListOf()
         }
     }
 
