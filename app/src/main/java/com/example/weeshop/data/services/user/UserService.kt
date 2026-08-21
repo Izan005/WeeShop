@@ -65,6 +65,18 @@ class UserService {
         }
     }
 
+    suspend fun getUsersLeft(ids: List<String>): List<User> {
+        return try {
+            supabase.from("user").select {
+                filter {
+                    likeAny("id", ids)
+                }
+            }.decodeList<User>()
+        } catch (e: Exception) {
+            mutableListOf()
+        }
+    }
+
     suspend fun updateUser(updatedUser: User){
         val userId = supabase.auth.currentUserOrNull()?.id ?: return
 
