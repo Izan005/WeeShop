@@ -1,8 +1,8 @@
-# WeeShop 🛒
+# WeeShop
 
 A modern, real-time shared shopping list application built with **Jetpack Compose** and **Supabase**.
 
-## 📌 Overview
+## Overview
 
 WeeShop is designed to simplify household management by allowing users to create and manage shopping lists collaboratively. Whether you are living with roommates, family members, or organizing a party, WeeShop ensures everyone is on the same page regarding what needs to be bought.
 
@@ -10,7 +10,7 @@ The app leverages **Supabase** for real-time synchronization, authentication, an
 
 ---
 
-## 🚀 Technologies
+## Technologies
 
 This project utilizes the latest Android development standards and modern cloud infrastructure:
 
