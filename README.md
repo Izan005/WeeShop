@@ -18,29 +18,29 @@ This project utilizes the latest Android development standards and modern cloud 
 - **UI Framework:** [Jetpack Compose](https://developer.android.com/jetpack/compose) (Material 3)
 - **Architecture:** MVVM (Model-ViewModel-View)
 - **Backend-as-a-Service:** [Supabase](https://supabase.com/)
-    - **PostgREST:** For instant APIs and data management.
-    - **GoTrue:** For secure user authentication.
+    - **PostgreSQL:** For instant APIs and data management.
+    - **Supabase Auth:** For secure user authentication.
     - **Realtime:** For instant updates across shared lists.
 - **Dependency Injection:** Manual/Factory pattern (consistent with current architecture).
-- **Navigation:** Compose Navigation.
+- **Navigation:** Compose Navigation with NavHost.
 
 ---
 
-## 🛠️ Project Modules
+## Project Modules
 
 The application is structured around three core pillars:
 
-### 📦 Products
+### Products
 The product catalog allows users to define items that can be added to any shopping list. 
 - **Global Catalog:** Search and reuse common products.
 - **Editing:** Full CRUD capabilities for maintaining item details.
 
-### 👥 Families (Groups)
+### Families (Groups)
 The "Family" concept represents collaborative groups.
 - **Shared Space:** A Family acts as a workspace where multiple users can access the same lists.
 - **Member Management:** Invite users to join your family or leave a group.
 
-### 📝 Lists
+### Lists
 The heart of the application where shopping planning happens.
 - **Collaborative Shopping:** Real-time updates when an item is added, checked off, or removed.
 - **Family Assignment:** Lists are tied to specific Families, ensuring privacy and organization.
@@ -48,7 +48,7 @@ The heart of the application where shopping planning happens.
 
 ---
 
-## 🏗️ Getting Started
+## Getting Started (If you want to make your own WeeShop)
 
 *(Placeholder for future development)*
 
@@ -58,4 +58,4 @@ The heart of the application where shopping planning happens.
 
 ---
 
-*This README is a draft for the WeeShop project development phase.*
+*This README is a draft for the WeeShop project development phase. It may change in future pushes*
