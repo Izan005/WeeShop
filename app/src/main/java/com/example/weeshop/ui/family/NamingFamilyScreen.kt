@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.FloatingActionButton
@@ -35,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.weeshop.data.models.User
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 
@@ -198,14 +198,14 @@ fun SelectedUserItem(user: User) {
 
 @Composable
 fun AddUsers(
-    onBackNavigation: () -> Unit
+    onClickAction: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 20.dp, horizontal = 24.dp)
             .clickable {
-                onBackNavigation()
+                onClickAction()
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -218,14 +218,14 @@ fun AddUsers(
         ) {
             Icon(
                 imageVector = Icons.Filled.PersonAdd,
-                contentDescription = "Añadir usuarios"
+                contentDescription = "Añadir miembros"
             )
         }
 
         Spacer(modifier = Modifier.width(16.dp))
 
         Text(
-            text = "Añadir usuarios",
+            text = "Añadir miembros",
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = FontWeight.Medium
             ),

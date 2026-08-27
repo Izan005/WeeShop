@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.ListMembers
@@ -28,9 +29,11 @@ class EditFamilyViewModel(
 
     var familyMembers = mutableStateListOf<User>()
 
-    var familyMembersLeft = mutableStateListOf<User>()
+    var userList by mutableStateOf<List<User>>(emptyList())
 
     var isRefreshing: Boolean by mutableStateOf(false)
+
+    var userFilter: String by mutableStateOf("")
 
     init {
         viewModelScope.launch {
@@ -39,6 +42,25 @@ class EditFamilyViewModel(
     }
 
 
+    fun getAllUsers() {
+        viewModelScope.launch {
+            isRefreshing = true
+
+            val allUsers = userService.getAllUsers().filter { it.id != user?.id }
+
+            userList = if (userFilter.isEmpty()){
+                allUsers
+            } else {
+                allUsers.filter {
+                    it.name.contains(userFilter, ignoreCase = true) ||
+                            it.email!!.contains(userFilter, ignoreCase = true)
+                }
+            }
+
+            isRefreshing = false
+        }
+
+    }
     fun getCurrentFamily(id: Long) {
         viewModelScope.launch {
             val currentFamily = familyService.getById(id)
@@ -55,8 +77,6 @@ class EditFamilyViewModel(
 
             val usersListMembers: List<String> = userListMembersService.getMembersByFamily(familyId).map { it.user.toString() }
 
-            getFamilyMembersLeft(usersListMembers)
-
             val users = userService.getUsersById(usersListMembers)
 
             if (users.isNotEmpty()) familyMembers.addAll(users)
@@ -65,19 +85,21 @@ class EditFamilyViewModel(
         }
     }
 
-    suspend fun getFamilyMembersLeft(memberIds: List<String>) {
-        try {
-            familyMembersLeft.clear()
+//    suspend fun getFamilyMembersLeft(memberIds: List<String>) {
+//        try {
+//            familyMembersLeft.clear()
+//
+//            val familyLeft = userService.getUsersLeft(memberIds)
+//
+//            if (familyLeft.isNotEmpty()) familyMembersLeft.addAll(familyLeft)
+//
+//        } catch (e: Exception) {
+//            e.printStackTrace()
+//            familyMembersLeft.clear()
+//        }
+//    }
 
-            val familyLeft = userService.getUsersLeft(memberIds)
 
-            if (familyLeft.isNotEmpty()) familyMembersLeft.addAll(familyLeft)
-
-        } catch (e: Exception) {
-            e.printStackTrace()
-            familyMembersLeft.clear()
-        }
-    }
 
     fun editFamily(onSuccess: () -> Unit) {
         viewModelScope.launch {
@@ -97,6 +119,14 @@ class EditFamilyViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    fun toggleUserSelection(user: User) {
+        if (familyMembers.contains(user)) {
+            familyMembers.remove(user)
+        } else {
+            familyMembers.add(user)
         }
     }
 }

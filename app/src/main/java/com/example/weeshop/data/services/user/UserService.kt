@@ -69,11 +69,15 @@ class UserService {
         return try {
             supabase.from("user").select {
                 filter {
-                    likeAny("id", ids)
+                    if (ids.isNotEmpty()) {
+                        and(negate = true) {
+                            isIn("id", ids)
+                        }
+                    }
                 }
             }.decodeList<User>()
         } catch (e: Exception) {
-            mutableListOf()
+            emptyList()
         }
     }
 

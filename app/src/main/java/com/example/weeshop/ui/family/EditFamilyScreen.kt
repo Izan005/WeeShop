@@ -7,6 +7,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,14 +22,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,17 +53,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.data.models.ListMembers
+import com.example.weeshop.data.models.User
 import com.example.weeshop.ui.components.loading.LoadingWheel
 import com.example.weeshop.ui.family.EditFamilyScreen.familyIdArg
 import com.example.weeshop.ui.navigation.NavDestinationRoute
@@ -70,13 +82,13 @@ object EditFamilyScreen : NavDestinationRoute {
 @Composable
 fun EditFamilyScreen(
     familyId: Long,
-    viewModel: EditFamilyViewModel = viewModel(),
+    viewModel: EditFamilyViewModel,
     onBackNavigation: () -> Unit,
     onEditFamily: () -> Unit,
     onLeaveFamily: () -> Unit,
+    onEditMembers: () -> Unit,
 ) {
 
-    var addUsersExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(familyId) {
         viewModel.getCurrentFamily(familyId)
@@ -114,7 +126,6 @@ fun EditFamilyScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // TextField para el nombre de la familia
             OutlinedTextField(
                 value = viewModel.familyName,
                 onValueChange = { viewModel.familyName = it },
@@ -188,19 +199,8 @@ fun EditFamilyScreen(
                 }
 
 
-                AddUsers { addUsersExpanded = !addUsersExpanded }
+                EditFamilyMembersButton { onEditMembers() }
 
-                if (addUsersExpanded) {
-                    AnimatedVisibility(
-                        visible = addUsersExpanded,
-                        enter = expandVertically(animationSpec = tween(500)) + fadeIn(animationSpec = tween(500)),
-                        exit = shrinkVertically(animationSpec = tween(500)) + fadeOut(animationSpec = tween(500))
-                    ) {
-
-                        Spacer(modifier = Modifier.padding(top = 100.dp))
-                        AddMemberBottomCard(onDismiss = { addUsersExpanded = false })
-                    }
-                }
                 LeaveFamilyButton(viewModel, onLeaveFamily)
             }
         }
@@ -292,28 +292,44 @@ fun LeaveFamilyButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddMemberBottomCard(
-    onDismiss: () -> Unit,
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+fun EditFamilyMembersButton(
+    onClickAction: () -> Unit
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        modifier = Modifier.fillMaxHeight(0.9f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 20.dp, horizontal = 24.dp)
+            .clickable {
+                onClickAction()
+            },
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center
         ) {
-            Text(text = "Añadir usuarios", style = MaterialTheme.typography.titleLarge)
-
+            Icon(
+                imageVector = Icons.Filled.Edit,
+                contentDescription = "Editar miembros"
+            )
         }
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Text(
+            text = "Editar miembros",
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.Medium
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
+
 
 
 

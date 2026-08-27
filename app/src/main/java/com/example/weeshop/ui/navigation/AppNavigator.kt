@@ -13,12 +13,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.weeshop.data.AuthState
 import com.example.weeshop.ui.create_account.NewAccountScreen
 import com.example.weeshop.ui.family.CreateFamilyScreen
+import com.example.weeshop.ui.family.EditFamilyMembersScreen
 import com.example.weeshop.ui.family.EditFamilyScreen
+import com.example.weeshop.ui.family.EditFamilyViewModel
 import com.example.weeshop.ui.family.FamilyScreen
 import com.example.weeshop.ui.family.FamilyViewModel
 import com.example.weeshop.ui.family.NamingFamilyScreen
@@ -126,7 +129,7 @@ fun AppNavigator(
         ) {
             FamilyScreen(
                 onCreateFamily = { navController.navigate(CreateFamilyScreen.route) },
-                onSelectFamily = { id -> navController.navigate("${EditFamilyScreen.route}/$id") },
+                onSelectFamily = { id -> navController.navigate("edit_family_graph/$id") },
             )
         }
 
@@ -184,32 +187,75 @@ fun AppNavigator(
             )
         }
 
-        composable(
-            route = EditFamilyScreen.routeWithArgs,
+        /**
+         * Nav graph to share a viewModel between 2 screens bidirectionally
+         */
+        navigation(
+            route = "edit_family_graph/{${EditFamilyScreen.familyIdArg}}",
+            startDestination = EditFamilyScreen.routeWithArgs,
             arguments = listOf(
                 navArgument(EditFamilyScreen.familyIdArg) {
                     type = NavType.LongType
                 }
-            ),
-            exitTransition = {
-                slideOutHorizontally(
-                    targetOffsetX = { -1000 },
-                    animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
-            },
-
-            popEnterTransition = {
-                slideInHorizontally(
-                    initialOffsetX = { -1000 },
-                    animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
-            }
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong(EditFamilyScreen.familyIdArg) ?: 0L
-            EditFamilyScreen(
-                familyId = id,
-                onBackNavigation = { navController.popBackStack() },
-                onEditFamily = { navController.navigate(FamilyScreen.route) },
-                onLeaveFamily = { navController.navigate(FamilyScreen.route) }
             )
+        ) {
+            composable(
+                route = EditFamilyScreen.routeWithArgs,
+                exitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { -1000 },
+                        animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+                },
+
+                popEnterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { -1000 },
+                        animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+                }
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getLong(EditFamilyScreen.familyIdArg) ?: 0L
+
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry("edit_family_graph/{${EditFamilyScreen.familyIdArg}}")
+                }
+
+                val viewModel: EditFamilyViewModel = viewModel(parentEntry)
+
+                EditFamilyScreen(
+                    familyId = id,
+                    viewModel = viewModel,
+                    onBackNavigation = { navController.popBackStack() },
+                    onEditFamily = { navController.navigate(FamilyScreen.route) },
+                    onLeaveFamily = { navController.navigate(FamilyScreen.route) },
+                    onEditMembers = { navController.navigate(EditFamilyMembersScreen.route) },
+                )
+            }
+
+            composable(
+                route = EditFamilyMembersScreen.route,
+                exitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { -1000 },
+                        animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+                },
+
+                popEnterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { -1000 },
+                        animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+                }
+            ) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry("edit_family_graph/{${EditFamilyScreen.familyIdArg}}")
+                }
+
+                val viewModel: EditFamilyViewModel = viewModel(parentEntry)
+
+                EditFamilyMembersScreen(
+                    viewModel = viewModel,
+                    onBackNavigation = { navController.popBackStack() }
+                )
+            }
         }
 
 
