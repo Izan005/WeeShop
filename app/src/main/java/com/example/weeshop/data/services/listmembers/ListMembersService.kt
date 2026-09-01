@@ -39,9 +39,8 @@ class ListMembersService {
                     isIn("id", ids)
                 }
             }.decodeList<ListMembers>()
-            } catch (e: Exception) {
-                mutableListOf()
-            }
+        } catch (e: Exception) {
+            mutableListOf()
         }
     }
 
@@ -72,4 +71,4 @@ class ListMembersService {
             }
         }
     }
-
+}

@@ -4,11 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.ListMembers
 import com.example.weeshop.data.models.User
+import com.example.weeshop.data.models.UserListMembers
 import com.example.weeshop.data.services.listmembers.ListMembersService
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.data.services.userlistmembers.UserListMembersService
@@ -29,11 +29,18 @@ class EditFamilyViewModel(
 
     var familyMembers = mutableStateListOf<User>()
 
+    var originalMembers = mutableStateListOf<User>()
+
     var userList by mutableStateOf<List<User>>(emptyList())
 
     var isRefreshing: Boolean by mutableStateOf(false)
 
     var userFilter: String by mutableStateOf("")
+
+    var usersToDelete = mutableListOf<User>()
+
+    private var isDataLoaded: Boolean = false
+
 
     init {
         viewModelScope.launch {
@@ -62,14 +69,18 @@ class EditFamilyViewModel(
 
     }
     fun getCurrentFamily(id: Long) {
+        if (family?.id == id) return
+
         viewModelScope.launch {
             val currentFamily = familyService.getById(id)
             family = currentFamily
-            familyName = family!!.name
+            if (familyName.isEmpty()) familyName = family!!.name
         }
     }
 
      fun getFamilyMembers(familyId: Long) {
+        if (isDataLoaded && family?.id == familyId) return
+
         viewModelScope.launch {
             isRefreshing = true
 
@@ -79,8 +90,12 @@ class EditFamilyViewModel(
 
             val users = userService.getUsersById(usersListMembers)
 
-            if (users.isNotEmpty()) familyMembers.addAll(users)
+            if (users.isNotEmpty()) {
+                familyMembers.addAll(users)
+                originalMembers.addAll(users)
+            }
 
+            isDataLoaded = true
             isRefreshing = false
         }
     }
@@ -104,6 +119,30 @@ class EditFamilyViewModel(
     fun editFamily(onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
+                // Update family name if changed
+                if (familyName != family?.name) {
+                    familyService.update(family!!.copy(name = familyName))
+                }
+
+                // Delete the users removed from a family
+                if (usersToDelete.isNotEmpty()) {
+                    userListMembersService.deleteMembers(usersToDelete.map { it.id }, family!!.id)
+                }
+
+                // Create only new family members (those not in originalMembers)
+                val newFamilyMembers = familyMembers
+                    .filter { member -> originalMembers.none { it.id == member.id } }
+                    .map {
+                        UserListMembers(
+                            family = family!!.id,
+                            user = it.id.toString()
+                        )
+                    }
+
+                if (newFamilyMembers.isNotEmpty()) {
+                    userListMembersService.createMembers(newFamilyMembers)
+                }
+
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -125,8 +164,18 @@ class EditFamilyViewModel(
     fun toggleUserSelection(user: User) {
         if (familyMembers.contains(user)) {
             familyMembers.remove(user)
+
+            if (originalMembers.contains(user) && !usersToDelete.contains(user)) {
+                usersToDelete.add(user)
+            }
+
         } else {
             familyMembers.add(user)
+
+            if (originalMembers.contains(user) && usersToDelete.contains(user)) {
+                usersToDelete.remove(user)
+            }
+
         }
     }
 }

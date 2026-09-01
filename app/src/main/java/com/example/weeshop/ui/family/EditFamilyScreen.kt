@@ -127,6 +127,7 @@ fun EditFamilyScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
+                enabled = viewModel.user?.role ?: false,
                 value = viewModel.familyName,
                 onValueChange = { viewModel.familyName = it },
                 modifier = Modifier
@@ -198,14 +199,16 @@ fun EditFamilyScreen(
 
                 }
 
+                if (viewModel.user?.role == true) {
+                    EditFamilyMembersButton { onEditMembers() }
 
-                EditFamilyMembersButton { onEditMembers() }
+                }
 
                 LeaveFamilyButton(viewModel, onLeaveFamily)
             }
         }
 
-        if (viewModel.familyName.isNotEmpty()) {
+        if (viewModel.familyName.isNotEmpty() && viewModel.user!!.role) {
             FloatingActionButton(
                 onClick = { viewModel.editFamily(onSuccess = onEditFamily) },
                 containerColor = MaterialTheme.colorScheme.primary,
