@@ -75,35 +75,41 @@ fun FamilyScreen(
     Box() {
 
         Column(modifier = Modifier.fillMaxSize()) {
-            OutlinedTextField(
-                value = viewModel.familiesFilter,
-                onValueChange = { viewModel.familiesFilter = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                placeholder = {
-                    Text(
-                        "Buscar familias...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f))
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(24.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-                    focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                    cursorColor = MaterialTheme.colorScheme.primary
-                )
-            )
 
+            if (viewModel.myFamilies.isNotEmpty()) {
+
+                OutlinedTextField(
+                    value = viewModel.familiesFilter,
+                    onValueChange = { viewModel.familiesFilter = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    placeholder = {
+                        Text(
+                            "Buscar familias...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f)
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(
+                            alpha = 0.2f
+                        ),
+                        focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
 
 
             PullToRefreshBox(
@@ -138,7 +144,7 @@ fun FamilyScreen(
                     }
                 }
 
-                if (viewModel.myFamilies.isNotEmpty()) {
+                if (viewModel.myFamilies.isNotEmpty() && viewModel.user!!.role) {
                     FloatingActionButton(
                         onClick = { onCreateFamily() },
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -156,11 +162,8 @@ fun FamilyScreen(
                     }
                 }
             }
-
         }
-
     }
-
 }
 
 @Composable

@@ -25,6 +25,8 @@ import com.example.weeshop.ui.family.EditFamilyViewModel
 import com.example.weeshop.ui.family.FamilyScreen
 import com.example.weeshop.ui.family.FamilyViewModel
 import com.example.weeshop.ui.family.NamingFamilyScreen
+import com.example.weeshop.ui.home.CreateShoppingListScreen
+import com.example.weeshop.ui.home.EditShoppingListScreen
 import com.example.weeshop.ui.home.HomeScreen
 import com.example.weeshop.ui.login.LoginScreen
 import com.example.weeshop.ui.products.CreateProductScreen
@@ -105,7 +107,46 @@ fun AppNavigator(
             }
         ) {
             HomeScreen(
-                onLogOut = { navController.navigate(LoginScreen.route) }
+                onCreateShoppingList = { navController.navigate(CreateShoppingListScreen.route) },
+                onLogOut = { navController.navigate(LoginScreen.route) },
+                onEditShoppingList = { navController.navigate("${EditShoppingListScreen.route}/$it") }
+            )
+        }
+
+        composable(
+            route = CreateShoppingListScreen.route,
+            exitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+            }
+        ) {
+            CreateShoppingListScreen(
+                onCreateList = { navController.navigate(HomeScreen.route) },
+                onBackNavigation = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = EditShoppingListScreen.routeWithArgs,
+            arguments = listOf(
+                navArgument(EditShoppingListScreen.shoppingListIdArg) {
+                        type = NavType.LongType
+                    }
+            )
+        ) { backStackEntry ->
+
+            val id = backStackEntry.arguments?.getLong(EditShoppingListScreen.shoppingListIdArg) ?: 0L
+
+            EditShoppingListScreen(
+                shoppingListId = id,
+                onBackNavigation = { navController.popBackStack() },
+                onEditShoppingList = { }
             )
         }
 

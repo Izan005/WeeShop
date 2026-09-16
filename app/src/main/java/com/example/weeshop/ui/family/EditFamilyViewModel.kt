@@ -74,7 +74,7 @@ class EditFamilyViewModel(
         viewModelScope.launch {
             val currentFamily = familyService.getById(id)
             family = currentFamily
-            if (familyName.isEmpty()) familyName = family!!.name
+            if (familyName.isEmpty()) familyName = currentFamily?.name ?: ""
         }
     }
 
@@ -119,14 +119,15 @@ class EditFamilyViewModel(
     fun editFamily(onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
+                val currentFamily = family ?: return@launch
                 // Update family name if changed
-                if (familyName != family?.name) {
-                    familyService.update(family!!.copy(name = familyName))
+                if (familyName != currentFamily.name) {
+                    familyService.update(currentFamily.copy(name = familyName))
                 }
 
                 // Delete the users removed from a family
                 if (usersToDelete.isNotEmpty()) {
-                    userListMembersService.deleteMembers(usersToDelete.map { it.id }, family!!.id)
+                    userListMembersService.deleteMembers(usersToDelete.map { it.id }, currentFamily.id)
                 }
 
                 // Create only new family members (those not in originalMembers)
@@ -134,7 +135,7 @@ class EditFamilyViewModel(
                     .filter { member -> originalMembers.none { it.id == member.id } }
                     .map {
                         UserListMembers(
-                            family = family!!.id,
+                            family = currentFamily.id,
                             user = it.id.toString()
                         )
                     }
@@ -153,7 +154,9 @@ class EditFamilyViewModel(
     fun leaveCurrentFamily(onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
-                userListMembersService.deleteMember(user!!.id, family!!.id)
+                val currentUserId = user?.id ?: return@launch
+                val currentFamilyId = family?.id ?: return@launch
+                userListMembersService.deleteMember(currentUserId, currentFamilyId)
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()

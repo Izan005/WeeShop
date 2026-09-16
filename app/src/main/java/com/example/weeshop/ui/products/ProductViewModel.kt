@@ -1,12 +1,18 @@
 package com.example.weeshop.ui.products
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.ItemModel
+import com.example.weeshop.data.models.ListItems
+import com.example.weeshop.data.models.ShoppingListModel
+import com.example.weeshop.data.models.User
 import com.example.weeshop.data.services.item.ItemService
+import com.example.weeshop.data.services.listitems.ListItemsService
+import com.example.weeshop.data.services.shoppinglist.ShoppingListService
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.data.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -18,14 +24,15 @@ import kotlinx.coroutines.launch
 class ProductViewModel(
     private val itemService: ItemService = ItemService(),
     private val userService: UserService = UserService(),
+    private val shoppingListService: ShoppingListService = ShoppingListService(),
+    private val listItemsService: ListItemsService = ListItemsService(),
 ): ViewModel() {
 
+    var user: User? by mutableStateOf(null)
     var itemList by mutableStateOf<List<ItemModel>>(emptyList())
 
     var itemsFiltered by mutableStateOf("")
     var isAdmin by mutableStateOf(false)
-
-    // Estado para la creación de productos
     var newProductName by mutableStateOf("")
     var newProductPrice by mutableStateOf("")
     var isCreating by mutableStateOf(false)
@@ -36,9 +43,17 @@ class ProductViewModel(
     // Item que recibe la pantalla de edición de producto
     var editingItem: ItemModel? by mutableStateOf(null)
 
+    var shoppingLists = mutableStateListOf<ShoppingListModel>()
+
+
     init {
-        getAllItems()
-        observeSession()
+        viewModelScope.launch {
+            user = userService.getCurrentProfile()
+            getAllItems()
+            getMyShoppingLists()
+            observeSession()
+        }
+
     }
 
     private fun observeSession() {
@@ -155,6 +170,43 @@ class ProductViewModel(
                 // Manejar Error
             } finally {
                 isCreating = false
+            }
+        }
+    }
+
+    fun getMyShoppingLists(){
+        viewModelScope.launch {
+
+            try {
+
+                shoppingLists.clear()
+
+                val shoppingListsNew = shoppingListService.getByUser(user?.id!!)
+
+                shoppingLists.addAll(shoppingListsNew)
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+        }
+    }
+
+    fun addProductToList(shoppingList: ShoppingListModel, item: ItemModel) {
+        viewModelScope.launch {
+            try {
+
+
+                listItemsService.create(ListItems(
+                    list = shoppingList.id,
+                    item = item.id,
+                    // Cambiar quantity con menú de selección a posteriori
+                    quantity = 1,
+                    is_bought = false
+                ))
+
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

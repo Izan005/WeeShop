@@ -33,27 +33,21 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,8 +92,7 @@ fun EditFamilyScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 80.dp)
+                .fillMaxSize(),
         ) {
             // Header
             Row(
@@ -127,7 +120,7 @@ fun EditFamilyScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                enabled = viewModel.user?.role ?: false,
+                enabled = viewModel.user?.role == true,
                 value = viewModel.familyName,
                 onValueChange = { viewModel.familyName = it },
                 modifier = Modifier
@@ -204,26 +197,32 @@ fun EditFamilyScreen(
 
                 }
 
-                LeaveFamilyButton(viewModel, onLeaveFamily)
             }
         }
 
-        if (viewModel.familyName.isNotEmpty() && viewModel.user!!.role) {
-            FloatingActionButton(
-                onClick = { viewModel.editFamily(onSuccess = onEditFamily) },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = "Editar familia",
-                    modifier = Modifier.size(24.dp)
-                )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (viewModel.familyName.isNotEmpty() && viewModel.user?.role == true) {
+                FloatingActionButton(
+                    onClick = { viewModel.editFamily(onSuccess = onEditFamily) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Editar familia",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
+
+            LeaveFamilyButton(viewModel, onLeaveFamily)
         }
     }
 }
@@ -239,32 +238,16 @@ fun LeaveFamilyButton(
 
     var familyToLeave by remember { mutableStateOf<ListMembers?>(null) }
 
-    OutlinedButton(
+    FloatingActionButton(
         onClick = { familyToLeave = viewModel.family },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.error
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.error
-        )
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.error,
+        shape = RoundedCornerShape(16.dp)
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-            contentDescription = null,
+            contentDescription = "Abandonar Familia",
             modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        Text(
-            text = "Abandonar Familia",
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold
-            )
         )
     }
 

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +53,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +67,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.data.models.ItemModel
+import com.example.weeshop.ui.components.alerts.toast.LocalToastManager
+import com.example.weeshop.ui.components.alerts.toast.ToastType
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 import kotlinx.coroutines.delay
 
@@ -92,37 +96,41 @@ fun ProductScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
 
-        OutlinedTextField(
-            value = viewModel.itemsFiltered,
-            onValueChange = { viewModel.itemsFiltered = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            placeholder = {
-                Text(
-                    "Buscar productos...",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        if (viewModel.itemList.isNotEmpty()) {
+
+            OutlinedTextField(
+                value = viewModel.itemsFiltered,
+                onValueChange = { viewModel.itemsFiltered = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                placeholder = {
+                    Text(
+                        "Buscar productos...",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
+                leadingIcon = {
+
+                    Icon(
+                        Icons.Default.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f))
+
+
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                    focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                    cursorColor = MaterialTheme.colorScheme.primary
                 )
-            },
-            leadingIcon = {
-
-                Icon(
-                    Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f))
-
-
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(24.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-                focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                cursorColor = MaterialTheme.colorScheme.primary
             )
-        )
+        }
+
 
         PullToRefreshBox(
             isRefreshing = viewModel.isRefreshing,
@@ -262,6 +270,10 @@ fun Product(
     viewModel: ProductViewModel,
     onEditClick: (Long) -> Unit,
 ) {
+
+    val toast = LocalToastManager.current
+    val scope = rememberCoroutineScope()
+
     val contentColor = MaterialTheme.colorScheme.onSurface
     val dividerColor = MaterialTheme.colorScheme.outlineVariant
 
@@ -330,17 +342,17 @@ fun Product(
                         color = contentColor.copy(alpha = 0.6f)
                     )
 
-                    Row(
+                    LazyRow(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
+                            .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Placeholder de las listas de la compra ( A sustituir por lista de shopping_list )
-                        repeat(5) { index ->
+                       items(viewModel.shoppingLists, key = { it.id }) { shoppingList ->
                             AssistChip(
-                                onClick = { /* Placeholder */ },
-                                label = { Text("Lista ${index + 1}") },
+                                onClick = { viewModel.addProductToList(shoppingList, item)
+                                          toast.show("Añadido +1 ${item.name} a ${shoppingList.name}", scope,
+                                              type = ToastType.INFO)},
+                                label = { Text(shoppingList.name) },
                                 colors = AssistChipDefaults.assistChipColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                     labelColor = contentColor
@@ -388,7 +400,10 @@ fun Product(
                 text = { Text("¿Estás seguro de querer eliminar el producto?") },
                 confirmButton = {
                     TextButton(
-                        onClick = { viewModel.deleteProduct(item) }
+                        onClick = {
+                            viewModel.deleteProduct(item)
+                            //toast.show("Se ha eliminado ${item.name}", scope, type = ToastType.SUCCESS)
+                        }
                     ) {
                         Text("Eliminar")
                     }
