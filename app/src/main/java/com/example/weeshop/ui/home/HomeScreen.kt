@@ -4,6 +4,7 @@ package com.example.weeshop.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,24 +13,30 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.weeshop.data.models.ShoppingListModel as ShoppingListModel
-import com.example.weeshop.ui.components.loading.LoadingWheel
+import com.example.weeshop.data.models.ShoppingListModel
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 import kotlinx.coroutines.delay
 
@@ -44,6 +51,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
     onCreateShoppingList: () -> Unit,
     onEditShoppingList: (Long) -> Unit,
+    onNavigateToFamily: () -> Unit,
+    onNavigateToProducts: () -> Unit,
     onLogOut: () -> Unit,
 ) {
 
@@ -56,9 +65,22 @@ fun HomeScreen(
         }
     }
 
+
     Box() {
         Column(
+
             modifier = Modifier.fillMaxSize()
+                /*
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, dragAmount ->
+                        change.consume()
+                        if (dragAmount > 0) {
+                            onNavigateToFamily()
+                        } else {
+                            onNavigateToProducts()
+                        }
+                    }
+                }*/
         ) {
 
             if (viewModel.shoppingLists.isNotEmpty() || viewModel.shoppingListFilter.isNotBlank()) {
@@ -145,109 +167,161 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Data class to get a custom color to a shopping list with the id TODO: Refactor to a single file
+ */
+private data class ListThemeAccent(
+    val primary: Color,
+    val container: Color,
+    val icon: ImageVector
+)
+
+private fun getListThemeAccent(list: ShoppingListModel): ListThemeAccent {
+    val themes = listOf(
+        ListThemeAccent(Color(0xFF6750A4), Color(0xFFF3EDF7), Icons.Default.ShoppingBag),
+        ListThemeAccent(Color(0xFF006874), Color(0xFFE0F7FA), Icons.Default.ShoppingCart),
+        ListThemeAccent(Color(0xFF984061), Color(0xFFFCE4EC), Icons.Default.Checklist),
+        ListThemeAccent(Color(0xFF386A20), Color(0xFFE8F5E9), Icons.Default.Store),
+        ListThemeAccent(Color(0xFF8B5000), Color(0xFFFFF3E0), Icons.Default.ShoppingBag),
+        ListThemeAccent(Color(0xFF00639A), Color(0xFFE1F5FE), Icons.Default.ShoppingCart),
+        ListThemeAccent(Color(0xFF6B5800), Color(0xFFFFFDE7), Icons.Default.Checklist),
+        ListThemeAccent(Color(0xFF7D5260), Color(0xFFF3E5F5), Icons.Default.Store)
+    )
+    val index = kotlin.math.abs(list.name.hashCode() + list.id.toInt()) % themes.size
+    return themes[index]
+}
+
 @Composable
 fun ShoppingList(
     shoppingList: ShoppingListModel,
     onEditShoppingList: (Long) -> Unit,
     viewModel: HomeViewModel,
 ) {
-    val containerColor = if (shoppingList.id % 2 == 0L) Color(0xFF6DA4B4) else Color(0xFF8E6EB3)
+    val accent = remember(shoppingList.id, shoppingList.name) {
+        getListThemeAccent(shoppingList)
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(150.dp)
             .padding(vertical = 8.dp, horizontal = 16.dp),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = CardDefaults.outlinedCardBorder().copy(
+            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = { onEditShoppingList(shoppingList.id) }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp)
-        ) {
-            Column(
-                modifier = Modifier.align(Alignment.TopStart),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = shoppingList.name,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        letterSpacing = 0.5.sp
-                    )
-                )
-
-                Surface(
-                    color = Color(0xFFE57373),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "12 items",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-            }
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Accent bar on the left edge
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(6.dp)
+                    .background(accent.primary)
+            )
 
             Row(
-                modifier = Modifier.align(Alignment.BottomStart),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 18.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Unique Icon Avatar
                 Surface(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.2f)
+                    color = accent.container
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Group,
-                        contentDescription = null,
-                        modifier = Modifier.padding(6.dp),
-                        tint = Color.White
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Surface(
-                    modifier = Modifier.size(32.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.2f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PersonAdd,
-                        contentDescription = null,
-                        modifier = Modifier.padding(6.dp),
-                        tint = Color.White
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = accent.icon,
+                            contentDescription = null,
+                            tint = accent.primary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-                Text(
-                    // Cambiar id de la familia por su nombre
-                    text = "Familia #${shoppingList.family}",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontWeight = FontWeight.SemiBold
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = shoppingList.name,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.15.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
                     )
-                )
-            }
 
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Abrir lista",
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(28.dp),
-                tint = Color.White.copy(alpha = 0.8f)
-            )
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            color = accent.primary.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = "12 ítems",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = accent.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Group,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                            Text(
+                                text = "Familia ${shoppingList.family}",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Action button with list accent color
+                Surface(
+                    modifier = Modifier.size(36.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = accent.primary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Abrir lista",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 }

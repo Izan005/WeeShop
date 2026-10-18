@@ -70,7 +70,9 @@ import com.example.weeshop.data.models.ItemModel
 import com.example.weeshop.ui.components.alerts.toast.LocalToastManager
 import com.example.weeshop.ui.components.alerts.toast.ToastType
 import com.example.weeshop.ui.navigation.NavDestinationRoute
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 object ProductScreen : NavDestinationRoute {
@@ -85,7 +87,10 @@ fun ProductScreen(
     onEditProduct: (Long) -> Unit,
 ) {
 
+    val scope = rememberCoroutineScope()
+
     LaunchedEffect(viewModel.itemsFiltered) {
+        viewModel.getMyShoppingLists()
         if (viewModel.itemsFiltered.isBlank()) {
             viewModel.getAllItems()
         } else {
@@ -158,7 +163,7 @@ fun ProductScreen(
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 ) {
                     items(viewModel.itemList, key = { it.id } ) { item ->
-                        Product(item, viewModel, onEditProduct)
+                        Product(item, viewModel, onEditProduct, scope)
                     }
                 }
             }
@@ -269,10 +274,10 @@ fun Product(
     item: ItemModel,
     viewModel: ProductViewModel,
     onEditClick: (Long) -> Unit,
+    scope: CoroutineScope,
 ) {
 
     val toast = LocalToastManager.current
-    val scope = rememberCoroutineScope()
 
     val contentColor = MaterialTheme.colorScheme.onSurface
     val dividerColor = MaterialTheme.colorScheme.outlineVariant
@@ -401,9 +406,15 @@ fun Product(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            viewModel.deleteProduct(item)
-                            //toast.show("Se ha eliminado ${item.name}", scope, type = ToastType.SUCCESS)
-                        }
+                                val name = item.name
+                                itemToDelete = null
+                                viewModel.deleteProduct(item, {
+                                    toast.show(
+                                        "Se ha eliminado $name",
+                                        scope,
+                                        type = ToastType.SUCCESS)
+                                })
+                            }
                     ) {
                         Text("Eliminar")
                     }

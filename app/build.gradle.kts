@@ -84,20 +84,28 @@ dependencies {
 
     implementation(platform("io.github.jan-tennert.supabase:bom:3.0.2"))
 
-    // Módulos necesarios
+    // Módulos necesarios de supabase
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
-    implementation("io.github.jan-tennert.supabase:auth-kt") // Este es Auth
+    implementation("io.github.jan-tennert.supabase:auth-kt") // Auth
     implementation("io.github.jan-tennert.supabase:realtime-kt") // Este es Realtime
 
-    // Serialización (OBLIGATORIO para que funcione Realtime y Postgrest)
+    // Serialización
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
-    // Ktor Engine (ya lo tienes, pero asegúrate de que esté)
+    // Ktor Engine para serialización
     implementation("io.ktor:ktor-client-core:3.0.3")
     implementation("io.ktor:ktor-client-android:3.0.3")
     implementation("io.ktor:ktor-client-content-negotiation:3.0.3")
     implementation("io.ktor:ktor-client-websockets:3.0.3")
     implementation("io.ktor:ktor-client-auth:3.0.3")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.3")
+
+    // Glance, para widgets en escritorio
+    implementation("androidx.glance:glance-appwidget:1.1.0")
+    // Componentes de Material Design 3
+    implementation("androidx.glance:glance-material3:1.1.0")
+
+    // DataStore para almacenar la preferencia del usuario para el widget
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 
 }

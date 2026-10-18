@@ -32,14 +32,16 @@ fun BottomNavBar(navController: NavController) {
     val navButtons = listOf(
         BottomNavBarObjects.Family,
         BottomNavBarObjects.Home,
-        BottomNavBarObjects.Products
+        BottomNavBarObjects.Products,
+        BottomNavBarObjects.User,
     )
 
     val permitedRoutes = listOf(
         BottomNavBarObjects.Family,
         BottomNavBarObjects.Home,
         BottomNavBarObjects.Products,
-    )
+        BottomNavBarObjects.User,
+        )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

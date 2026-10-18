@@ -5,8 +5,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -17,6 +20,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.weeshop.data.AuthState
+import com.example.weeshop.ui.components.alerts.toast.LocalToastManager
 import com.example.weeshop.ui.create_account.NewAccountScreen
 import com.example.weeshop.ui.family.CreateFamilyScreen
 import com.example.weeshop.ui.family.EditFamilyMembersScreen
@@ -32,6 +36,7 @@ import com.example.weeshop.ui.login.LoginScreen
 import com.example.weeshop.ui.products.CreateProductScreen
 import com.example.weeshop.ui.products.EditProductScreen
 import com.example.weeshop.ui.products.ProductScreen
+import com.example.weeshop.ui.user.UserScreen
 
 @Composable
 fun AppNavigator(
@@ -39,6 +44,9 @@ fun AppNavigator(
     modifier: Modifier = Modifier,
     viewModel: AppNavViewModel = viewModel()
 ){
+    val scope = rememberCoroutineScope()
+    val toast = LocalToastManager.current
+
     NavHost(
         navController = navController,
         startDestination = if (viewModel.authState == AuthState.Authenticated) HomeScreen.route else LoginScreen.route,
@@ -88,6 +96,28 @@ fun AppNavigator(
             )
         }
 
+        /**
+         * User package
+         */
+        composable(
+            route = UserScreen.route,
+            exitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeOut(animationSpec = tween(1000))
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -1000 },
+                    animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
+            }
+        ) {
+            UserScreen(
+                onLogOut = { navController.navigate(LoginScreen.route) },
+                toast = toast,
+                scope = scope
+            )
+        }
 
         /**
          * Home screen package (MyLists)
@@ -109,7 +139,9 @@ fun AppNavigator(
             HomeScreen(
                 onCreateShoppingList = { navController.navigate(CreateShoppingListScreen.route) },
                 onLogOut = { navController.navigate(LoginScreen.route) },
-                onEditShoppingList = { navController.navigate("${EditShoppingListScreen.route}/$it") }
+                onEditShoppingList = { navController.navigate("${EditShoppingListScreen.route}/$it") },
+                onNavigateToFamily = { navController.navigate(FamilyScreen.route) },
+                onNavigateToProducts = { navController.navigate(ProductScreen.route) }
             )
         }
 
@@ -145,8 +177,11 @@ fun AppNavigator(
 
             EditShoppingListScreen(
                 shoppingListId = id,
+                toast = toast,
+                scope = scope,
                 onBackNavigation = { navController.popBackStack() },
-                onEditShoppingList = { }
+                onEditShoppingList = { navController.popBackStack() },
+                onDeleteShoppingList = { navController.navigate(HomeScreen.route) }
             )
         }
 
@@ -339,7 +374,10 @@ fun AppNavigator(
                     animationSpec = tween(1000)) + fadeIn(animationSpec = tween(1000))
             }
         ) {
+
             CreateProductScreen(
+                scope = scope,
+                toast = toast,
                 onCreateSuccess = { navController.navigate(ProductScreen.route) },
                 onBackNavigation = { navController.popBackStack() }
             )
@@ -356,6 +394,8 @@ fun AppNavigator(
             val id = backStackEntry.arguments?.getLong(EditProductScreen.itemIdArg) ?: 0L
             EditProductScreen(
                 productId = id,
+                scope = scope,
+                toast = toast,
                 onEditSuccess = { navController.navigate(ProductScreen.route) },
                 onBackNavigation = { navController.popBackStack() }
             )

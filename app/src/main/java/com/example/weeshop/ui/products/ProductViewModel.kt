@@ -94,8 +94,12 @@ class ProductViewModel(
         }
     }
 
-    fun createProduct(onSuccess: () -> Unit) {
+    fun createProduct(
+        newProductName: String,
+        newProductPrice: String,
+        onSuccess: () -> Unit) {
         val price = newProductPrice.replace(",", ".").toFloatOrNull() ?: 0f
+
         if (newProductName.isBlank()) return
 
         isCreating = true
@@ -104,12 +108,9 @@ class ProductViewModel(
                 val newItem = ItemModel(
                     name = newProductName,
                     price = price,
-                    image = null
-                )
+                    image = null                )
                 itemService.create(newItem)
-                // Limpiar campos
-                newProductName = ""
-                newProductPrice = ""
+
                 getAllItems()
                 onSuccess()
             } catch (e: Exception) {
@@ -120,11 +121,12 @@ class ProductViewModel(
         }
     }
 
-    fun deleteProduct(item: ItemModel) {
+    fun deleteProduct(item: ItemModel, onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
                 itemService.delete(item.id)
                 getAllItems()
+                onSuccess()
             } catch (e: Exception) {
                 // Manejar error
             }
@@ -136,18 +138,23 @@ class ProductViewModel(
         viewModelScope.launch {
             try {
                 val item = itemService.getItemById(id)
-                editingItem = item
                 if (item != null) {
                     newProductName = item.name
                     newProductPrice = item.price.toString()
                 }
+                editingItem = item
             } catch (e: Exception) {
                 // Manejar error
             }
         }
     }
 
-    fun editProduct(onEditSuccess: () -> Unit) {
+    fun editProduct(
+        newProductName: String,
+        newProductPrice: String,
+        onEditSuccess: () -> Unit,
+        onToastSuccess: () -> Unit,
+    ) {
         val item = editingItem ?: return
         val price = newProductPrice.replace(",", ".").toFloatOrNull() ?: 0f
         if (newProductName.isBlank()) return
@@ -161,11 +168,11 @@ class ProductViewModel(
                 )
                 itemService.update(updatedItem)
                 // Limpiar campos
-                newProductName = ""
-                newProductPrice = ""
+
                 editingItem = null
                 getAllItems()
                 onEditSuccess()
+                onToastSuccess()
             } catch (e: Exception) {
                 // Manejar Error
             } finally {
@@ -204,6 +211,8 @@ class ProductViewModel(
                     quantity = 1,
                     is_bought = false
                 ))
+
+
 
             } catch (e: Exception) {
                 e.printStackTrace()

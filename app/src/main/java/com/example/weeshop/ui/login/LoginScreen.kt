@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,19 +59,12 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit = {},
     onRegisterClick: () -> Unit = {}
 ) {
-
     var passVisible by remember { mutableStateOf(false) }
-    
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.onBackground
-    val backgroundColor = MaterialTheme.colorScheme.background
-    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
-    val errorColor = MaterialTheme.colorScheme.error
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(backgroundColor)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -81,18 +74,19 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center
         ) {
             // Icono con fondo redondeado
-            Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .background(primaryColor.copy(alpha = 0.1f), RoundedCornerShape(32.dp)),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.size(96.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
             ) {
-                Icon(
-                    imageVector = Icons.Default.ShoppingCart,
-                    contentDescription = null,
-                    modifier = Modifier.size(60.dp),
-                    tint = primaryColor
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.ShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -100,38 +94,50 @@ fun LoginScreen(
             Text(
                 text = "${stringResource(R.string.app_name)}\nIniciar Sesión",
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    color = secondaryColor,
-                    letterSpacing = 1.sp
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    letterSpacing = 0.5.sp
                 ),
                 textAlign = TextAlign.Center
             )
 
+            Spacer(modifier = Modifier.height(6.dp))
+
             Text(
                 text = "Tu compra, organizada e inteligente",
                 style = MaterialTheme.typography.bodyMedium,
-                color = secondaryColor.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
             // Campo de Email
             OutlinedTextField(
                 value = viewModel.email,
                 onValueChange = { viewModel.email = it },
-                label = { Text("Correo electrónico") },
+                placeholder = {
+                    Text(
+                        "Correo electrónico",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = primaryColor) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryColor,
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedContainerColor = surfaceVariant,
-                    unfocusedContainerColor = surfaceVariant,
-                    focusedLabelColor = primaryColor,
-                    cursorColor = primaryColor
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                    focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                    cursorColor = MaterialTheme.colorScheme.primary
                 )
             )
 
@@ -141,27 +147,40 @@ fun LoginScreen(
             OutlinedTextField(
                 value = viewModel.pass,
                 onValueChange = { viewModel.pass = it },
-                label = { Text("Contraseña") },
+                placeholder = {
+                    Text(
+                        "Contraseña",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = primaryColor) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
                 trailingIcon = {
                     val img = if (passVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-
-                    IconButton(onClick = { passVisible = !passVisible }) { 
-                        Icon(imageVector = img, contentDescription = "Visibilidad de contraseña")
+                    IconButton(onClick = { passVisible = !passVisible }) {
+                        Icon(
+                            imageVector = img,
+                            contentDescription = "Visibilidad de contraseña",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                               },
+                },
                 visualTransformation = if (!passVisible) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryColor,
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedContainerColor = surfaceVariant,
-                    unfocusedContainerColor = surfaceVariant,
-                    focusedLabelColor = primaryColor,
-                    cursorColor = primaryColor
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                    focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                    cursorColor = MaterialTheme.colorScheme.primary
                 )
             )
 
@@ -169,7 +188,7 @@ fun LoginScreen(
             if (viewModel.errorMsg.isNotEmpty()) {
                 Text(
                     text = viewModel.errorMsg,
-                    color = errorColor,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 12.dp)
                 )
@@ -182,10 +201,10 @@ fun LoginScreen(
                 onClick = { viewModel.login(onLoginSuccess) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .height(52.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryColor,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 enabled = viewModel.pass.isNotEmpty() && viewModel.email.isNotEmpty()
@@ -200,8 +219,7 @@ fun LoginScreen(
                     Text(
                         text = "Entrar",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
+                            fontWeight = FontWeight.Bold
                         )
                     )
                 }
@@ -213,11 +231,11 @@ fun LoginScreen(
             TextButton(
                 onClick = onRegisterClick,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(24.dp)
             ) {
                 Text(
                     text = "¿No tienes cuenta? Regístrate",
-                    color = secondaryColor.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Bold
                     )
