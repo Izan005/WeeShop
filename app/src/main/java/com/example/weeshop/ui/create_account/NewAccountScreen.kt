@@ -46,7 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.R
+import com.example.weeshop.ui.components.alerts.toast.InfoToast
+import com.example.weeshop.ui.components.alerts.toast.ToastType
 import com.example.weeshop.ui.navigation.NavDestinationRoute
+import kotlinx.coroutines.CoroutineScope
 
 object NewAccountScreen : NavDestinationRoute {
     override val route = "new_account"
@@ -57,9 +60,13 @@ fun NewAccountScreen(
     modifier: Modifier = Modifier,
     viewModel: NewAccountViewModel = viewModel(),
     onCreateAccountSuccess: () -> Unit = {},
-    onLoginClick: () -> Unit = {}
+    onLoginClick: () -> Unit = {},
+    scope: CoroutineScope,
+    toast: InfoToast
 ) {
     var passVisible by remember { mutableStateOf(false) }
+    var confirmPass by remember { mutableStateOf("") }
+    var confirmPassVisible by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -73,7 +80,7 @@ fun NewAccountScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Icono con fondo redondeado
+
             Surface(
                 modifier = Modifier.size(96.dp),
                 shape = RoundedCornerShape(28.dp),
@@ -184,6 +191,49 @@ fun NewAccountScreen(
                 )
             )
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Campo de Confirmar Contraseña
+            OutlinedTextField(
+                value = confirmPass,
+                onValueChange = { confirmPass = it },
+                placeholder = {
+                    Text(
+                        "Confirmar contraseña",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                },
+                trailingIcon = {
+                    val img = if (confirmPassVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+                    IconButton(onClick = { confirmPassVisible = !confirmPassVisible }) {
+                        Icon(
+                            imageVector = img,
+                            contentDescription = "Visibilidad de confirmar contraseña",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                visualTransformation = if (!confirmPassVisible) PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+                    focusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
+            )
+
             // Mensaje de error
             if (viewModel.errorMsg.isNotEmpty()) {
                 Text(
@@ -198,7 +248,17 @@ fun NewAccountScreen(
 
             // Botón de Crear Cuenta
             Button(
-                onClick = { viewModel.addUser(onCreateAccountSuccess) },
+                onClick = {
+                    if (viewModel.pass != confirmPass) {
+                        toast.show(
+                            message = "Las contraseñas no coinciden",
+                            scope = scope,
+                            type = ToastType.ERROR
+                        )
+                    } else {
+                        viewModel.addUser(onCreateAccountSuccess)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -207,7 +267,7 @@ fun NewAccountScreen(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                enabled = viewModel.pass.isNotEmpty() && viewModel.email.isNotEmpty()
+                enabled = viewModel.pass.isNotEmpty() && viewModel.email.isNotEmpty() && confirmPass.isNotEmpty()
             ) {
                 if (viewModel.isLoading) {
                     CircularProgressIndicator(

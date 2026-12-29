@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weeshop.data.models.ShoppingListModel
+import com.example.weeshop.data.services.shoppinglist.ShoppingListDto
 import com.example.weeshop.ui.navigation.NavDestinationRoute
 import kotlinx.coroutines.delay
 
@@ -68,19 +69,7 @@ fun HomeScreen(
 
     Box() {
         Column(
-
             modifier = Modifier.fillMaxSize()
-                /*
-                .pointerInput(Unit) {
-                    detectHorizontalDragGestures { change, dragAmount ->
-                        change.consume()
-                        if (dragAmount > 0) {
-                            onNavigateToFamily()
-                        } else {
-                            onNavigateToProducts()
-                        }
-                    }
-                }*/
         ) {
 
             if (viewModel.shoppingLists.isNotEmpty() || viewModel.shoppingListFilter.isNotBlank()) {
@@ -176,7 +165,7 @@ private data class ListThemeAccent(
     val icon: ImageVector
 )
 
-private fun getListThemeAccent(list: ShoppingListModel): ListThemeAccent {
+private fun getListThemeAccent(list: ShoppingListDto): ListThemeAccent {
     val themes = listOf(
         ListThemeAccent(Color(0xFF6750A4), Color(0xFFF3EDF7), Icons.Default.ShoppingBag),
         ListThemeAccent(Color(0xFF006874), Color(0xFFE0F7FA), Icons.Default.ShoppingCart),
@@ -193,7 +182,7 @@ private fun getListThemeAccent(list: ShoppingListModel): ListThemeAccent {
 
 @Composable
 fun ShoppingList(
-    shoppingList: ShoppingListModel,
+    shoppingList: ShoppingListDto,
     onEditShoppingList: (Long) -> Unit,
     viewModel: HomeViewModel,
 ) {
@@ -274,7 +263,7 @@ fun ShoppingList(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "12 ítems",
+                                text = "${shoppingList.items} productos",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color = accent.primary,
@@ -284,17 +273,24 @@ fun ShoppingList(
                         }
 
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalAlignment = Alignment.Top,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Group,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .padding(top = 2.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                             Text(
-                                text = "Familia ${shoppingList.family}",
+                                text =
+                                    if (shoppingList.family.name.length > 9) {
+                                        shoppingList.family.name.substring(0,9) + "..."
+                                    } else {
+                                        shoppingList.family.name
+                                    },
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                     fontWeight = FontWeight.Medium
@@ -306,7 +302,6 @@ fun ShoppingList(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Action button with list accent color
                 Surface(
                     modifier = Modifier.size(36.dp),
                     shape = RoundedCornerShape(12.dp),

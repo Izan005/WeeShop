@@ -1,6 +1,7 @@
 package com.example.weeshop.data.services.shoppinglist
 
 import com.example.weeshop.data.models.ItemModel
+import com.example.weeshop.data.models.ListItems
 import com.example.weeshop.data.models.ListMembers
 import com.example.weeshop.data.models.ShoppingListModel
 import com.example.weeshop.data.models.UserListMembers
@@ -10,13 +11,7 @@ import kotlinx.serialization.Serializable
 
 class ShoppingListService {
 
-    @Serializable
-    data class ShoppingListDto(
-        val id: Long,
-        val name: String,
-        val family: ListMembers,
-        val items: Int
-    )
+    
     suspend fun create(shoppingList: ShoppingListModel): ShoppingListModel {
         return supabase.from("shopping_list").insert(shoppingList) {
             select()
@@ -47,7 +42,7 @@ class ShoppingListService {
         }
     }
 
-    suspend fun getByUser(userId: String): List<ShoppingListModel> {
+    suspend fun getByUser(userId: String): List<ShoppingListDto> {
         return try {
             val familyIds = supabase.from("user_list_members").select {
                 filter {
@@ -57,11 +52,38 @@ class ShoppingListService {
 
             if (familyIds.isEmpty()) return emptyList()
 
-            supabase.from("shopping_list").select {
+            val shoppingLists = supabase.from("shopping_list").select {
                 filter {
                     isIn("family", familyIds)
                 }
             }.decodeList<ShoppingListModel>()
+
+            if (shoppingLists.isEmpty()) return emptyList()
+
+            val families = supabase.from("list_members").select {
+                filter {
+                    isIn("id", familyIds)
+                }
+            }.decodeList<ListMembers>().associateBy { it.id }
+
+            val listIds = shoppingLists.map { it.id }
+            val listItems = supabase.from("list_items").select {
+                filter {
+                    isIn("list", listIds)
+                }
+            }.decodeList<ListItems>()
+
+            val itemCounts = listItems.groupBy { it.list }.mapValues { it.value.size }
+
+            shoppingLists.mapNotNull { list ->
+                val family = families[list.family] ?: return@mapNotNull null
+                ShoppingListDto(
+                    id = list.id,
+                    name = list.name,
+                    family = family,
+                    items = itemCounts[list.id] ?: 0
+                )
+            }
         } catch (e: Exception) {
             emptyList()
         }

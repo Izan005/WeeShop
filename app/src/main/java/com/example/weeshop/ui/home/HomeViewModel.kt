@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.ShoppingListModel
 import com.example.weeshop.data.models.User
+import com.example.weeshop.data.services.shoppinglist.ShoppingListDto
 import com.example.weeshop.data.services.shoppinglist.ShoppingListService
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.data.services.userlistmembers.UserListMembersService
@@ -20,7 +21,7 @@ class HomeViewModel(
 ): ViewModel() {
 
     var user: User? by mutableStateOf(null)
-    var shoppingLists = mutableStateListOf<ShoppingListModel>()
+    var shoppingLists = mutableStateListOf<ShoppingListDto>()
 
     var shoppingListFilter: String by mutableStateOf("")
 
@@ -60,17 +61,6 @@ class HomeViewModel(
 
             isRefreshing = false
 
-        }
-    }
-
-    fun logOut(onSuccess: () -> Unit) {
-        viewModelScope.launch {
-            try {
-                userService.logout()
-                onSuccess()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
         }
     }
 }

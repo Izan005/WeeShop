@@ -295,7 +295,7 @@ fun UserScreen(
                         thickness = 0.5.dp,
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                     )
-
+                    /**
                     UserActionRow(
                         icon = Icons.Default.Widgets,
                         title = "Widget de escritorio",
@@ -303,6 +303,7 @@ fun UserScreen(
                         toast = toast,
                         scope = scope,
                     )
+                    **/
                 }
             }
 
@@ -650,13 +651,29 @@ fun EditDesktopWidgetBottomSheet(
         skipPartiallyExpanded = true
     )
 
+    // Cargar listas al abrir el BottomSheet
+    LaunchedEffect(Unit) {
+        viewModel.getMyShoppingLists()
+    }
+
     // Estados observados desde el ViewModel
     val initialWidgetState by viewModel.isWidgetEnabled.collectAsState()
-    val initialShoppingListName by viewModel.shoppingListName.collectAsState()
+    val initialShoppingListId by viewModel.shoppingListId.collectAsState()
 
     // Estados locales para el formulario
     var isWidgetEnabled by remember(initialWidgetState) { mutableStateOf(initialWidgetState) }
-    var selectedShoppingList by remember(initialShoppingListName) { mutableStateOf(initialShoppingListName) }
+    var selectedShoppingList by remember { mutableStateOf(initialShoppingListId) }
+
+    // Sincronizar la lista seleccionada si el ID guardado es 0 o no coincide con ninguna lista disponible
+    LaunchedEffect(initialShoppingListId, viewModel.shoppingLists.size) {
+        if (initialShoppingListId != 0L && viewModel.shoppingLists.any { it.id == initialShoppingListId }) {
+            selectedShoppingList = initialShoppingListId
+        } else if (selectedShoppingList == 0L || !viewModel.shoppingLists.any { it.id == selectedShoppingList }) {
+            viewModel.shoppingLists.firstOrNull()?.id?.let {
+                selectedShoppingList = it
+            }
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -785,13 +802,14 @@ fun EditDesktopWidgetBottomSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(viewModel.shoppingLists, key = { it }) { listName ->
-                        val isSelected = selectedShoppingList == listName
+                    items(viewModel.shoppingLists, key = { it.id }) { list ->
+                        val isSelected = selectedShoppingList == list.id
 
                         FilterChip(
                             selected = isSelected,
-                            onClick = { if (isWidgetEnabled) selectedShoppingList = listName },
-                            label = { Text(listName) },
+                            enabled = isWidgetEnabled,
+                            onClick = { if (isWidgetEnabled) selectedShoppingList = list.id },
+                            label = { Text(list.name) },
                             leadingIcon = if (isSelected) {
                                 {
                                     Icon(
@@ -811,8 +829,7 @@ fun EditDesktopWidgetBottomSheet(
             // Botón Guardar Cambios
             Button(
                 onClick = {
-                    viewModel.toggleWidgetState(isWidgetEnabled)
-                    viewModel.updateShoppingListWidgetName(selectedShoppingList)
+                    viewModel.saveWidgetSettings(isWidgetEnabled, selectedShoppingList)
                     toast.show(message = "¡Ajustes guardados!", scope = scope, type = ToastType.SUCCESS)
                     onDismiss()
                 },

@@ -12,6 +12,7 @@ import com.example.weeshop.data.models.ShoppingListModel
 import com.example.weeshop.data.models.User
 import com.example.weeshop.data.services.item.ItemService
 import com.example.weeshop.data.services.listitems.ListItemsService
+import com.example.weeshop.data.services.shoppinglist.ShoppingListDto
 import com.example.weeshop.data.services.shoppinglist.ShoppingListService
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.data.supabase.SupabaseClient
@@ -34,6 +35,7 @@ class ProductViewModel(
     var itemsFiltered by mutableStateOf("")
     var isAdmin by mutableStateOf(false)
     var newProductName by mutableStateOf("")
+
     var newProductPrice by mutableStateOf("")
     var isCreating by mutableStateOf(false)
 
@@ -43,7 +45,7 @@ class ProductViewModel(
     // Item que recibe la pantalla de edición de producto
     var editingItem: ItemModel? by mutableStateOf(null)
 
-    var shoppingLists = mutableStateListOf<ShoppingListModel>()
+    var shoppingLists = mutableStateListOf<ShoppingListDto>()
 
 
     init {
@@ -199,7 +201,7 @@ class ProductViewModel(
         }
     }
 
-    fun addProductToList(shoppingList: ShoppingListModel, item: ItemModel) {
+    fun addProductToList(shoppingList: ShoppingListDto, item: ItemModel) {
         viewModelScope.launch {
             try {
 
@@ -207,7 +209,6 @@ class ProductViewModel(
                 listItemsService.create(ListItems(
                     list = shoppingList.id,
                     item = item.id,
-                    // Cambiar quantity con menú de selección a posteriori
                     quantity = 1,
                     is_bought = false
                 ))

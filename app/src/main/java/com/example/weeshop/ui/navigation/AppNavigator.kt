@@ -93,6 +93,8 @@ fun AppNavigator(
             NewAccountScreen(
                 onLoginClick = { navController.navigate(LoginScreen.route) },
                 onCreateAccountSuccess = { navController.navigate(HomeScreen.route) },
+                scope = scope,
+                toast = toast,
             )
         }
 

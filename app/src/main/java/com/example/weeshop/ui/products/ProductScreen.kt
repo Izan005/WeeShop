@@ -347,26 +347,38 @@ fun Product(
                         color = contentColor.copy(alpha = 0.6f)
                     )
 
-                    LazyRow(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                       items(viewModel.shoppingLists, key = { it.id }) { shoppingList ->
-                            AssistChip(
-                                onClick = { viewModel.addProductToList(shoppingList, item)
-                                          toast.show("Añadido +1 ${item.name} a ${shoppingList.name}", scope,
-                                              type = ToastType.INFO)},
-                                label = { Text(shoppingList.name) },
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    labelColor = contentColor
-                                ),
-                                border = null,
-                                shape = RoundedCornerShape(8.dp)
-                            )
+                    if (viewModel.shoppingLists.isEmpty()) {
+                        Text(
+                            text = "No hay listas creadas",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = contentColor.copy(alpha = 0.3f),
+                            textAlign = TextAlign.Center,
+                            fontSize = 15.sp
+                        )
+                    } else {
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(viewModel.shoppingLists, key = { it.id }) { shoppingList ->
+                                AssistChip(
+                                    onClick = { viewModel.addProductToList(shoppingList, item)
+                                        toast.show("Añadido +1 ${item.name} a ${shoppingList.name}", scope,
+                                            type = ToastType.INFO)},
+                                    label = { Text(shoppingList.name) },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                        labelColor = contentColor
+                                    ),
+                                    border = null,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                            }
                         }
                     }
+
+
 
                     if (viewModel.isAdmin) {
                         // Botones de acción (Update/Delete)

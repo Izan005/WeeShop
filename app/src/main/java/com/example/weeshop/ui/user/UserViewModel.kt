@@ -10,13 +10,16 @@ import androidx.lifecycle.viewModelScope
 import com.example.weeshop.data.models.User
 import com.example.weeshop.data.services.user.UserService
 import com.example.weeshop.desktop_widgets.WidgetPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.glance.appwidget.updateAll
+import com.example.weeshop.data.models.ShoppingListModel
+import com.example.weeshop.data.services.shoppinglist.ShoppingListDto
 import com.example.weeshop.data.services.shoppinglist.ShoppingListService
-import com.example.weeshop.desktop_widgets.WidgetEngine
+import com.example.weeshop.desktop_widgets.widget_engine.WidgetEngine
 
 class UserViewModel @JvmOverloads constructor(
     application: Application,
@@ -28,7 +31,7 @@ class UserViewModel @JvmOverloads constructor(
 
     var user: User? by mutableStateOf(null)
 
-    var shoppingLists = mutableStateListOf<String>()
+    var shoppingLists = mutableStateListOf<ShoppingListDto>()
 
     var isWidgetEnabled: StateFlow<Boolean> = prefs.isWidgetEnabledFlow
         .stateIn(
@@ -37,11 +40,11 @@ class UserViewModel @JvmOverloads constructor(
             initialValue = false
         )
 
-    var shoppingListName: StateFlow<String> = prefs.shoppingListNameFlow
+    var shoppingListId: StateFlow<Long> = prefs.shoppingListIdFlow
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ""
+            initialValue = 0L
         )
 
     init {
@@ -60,7 +63,7 @@ class UserViewModel @JvmOverloads constructor(
 
                 shoppingLists.clear()
 
-                val shoppingListsNew = shoppingListService.getByUser(currentUserId ?: "").map { it.name }
+                val shoppingListsNew = shoppingListService.getByUser(currentUserId ?: "")
 
                 shoppingLists.addAll(shoppingListsNew)
 
@@ -84,10 +87,10 @@ class UserViewModel @JvmOverloads constructor(
         }
     }
 
-    fun toggleWidgetState(newState: Boolean) {
-        viewModelScope.launch {
-            prefs.setWidgetEnabled(newState)
+    fun saveWidgetSettings(isEnabled: Boolean, shoppingListId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
+                prefs.saveWidgetSettings(isEnabled, shoppingListId)
                 WidgetEngine().updateAll(getApplication())
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -95,16 +98,12 @@ class UserViewModel @JvmOverloads constructor(
         }
     }
 
+    fun toggleWidgetState(newState: Boolean) {
+        saveWidgetSettings(newState, shoppingListId.value)
+    }
 
-    fun updateShoppingListWidgetName(newName: String) {
-        viewModelScope.launch {
-            prefs.setShoppingListName(newName)
-            try {
-                WidgetEngine().updateAll(getApplication())
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+    fun updateShoppingListWidget(newList: Long) {
+        saveWidgetSettings(isWidgetEnabled.value, newList)
     }
 
 

@@ -150,6 +150,14 @@ fun EditFamilyScreen(
                 )
             )
 
+            Text(
+                text = "ID: ${viewModel.family?.id ?: ""}",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = Color.LightGray.copy(alpha = 0.5f),
+                ),
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
